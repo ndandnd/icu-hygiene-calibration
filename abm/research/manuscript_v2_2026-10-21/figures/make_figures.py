@@ -310,102 +310,68 @@ def arrow(ax, p0, p1, color=INK, lw=0.7, ms=6, style="-|>", shrinkA=0, shrinkB=0
 
 
 def fig_bridge_schematic(outdir: Path):
-    # Data coordinates span 175 x 70 units; the figure is printed 165 mm wide, so one unit is
-    # 0.943 mm. All font sizes are printed sizes (>= 8 pt).
-    W_units, H_units = 175, 74
-    W_mm = 165
-    fig = plt.figure(figsize=(W_mm * MM, W_mm * H_units / W_units * MM))
+    # Compact stacked panels; printed dimensions 165 x 76 mm, fonts >= 8 pt.
+    fig = plt.figure(figsize=(165 * MM, 76 * MM))
     ax = fig.add_axes([0, 0, 1, 1])
-    ax.set_xlim(0, W_units)
-    ax.set_ylim(0, H_units)
-    ax.set_aspect("equal")
+    ax.set(xlim=(0, 165), ylim=(0, 76))
     ax.axis("off")
+    for y in (48, 19.3):
+        ax.plot([4, 161], [y, y], color=GRID, lw=0.6)
+    ax.text(4, 75, "a", fontsize=10, fontweight="bold", va="top")
+    ax.text(12, 75, "One worker's hand path", fontsize=9, fontweight="bold", va="top")
+    y = 56.5
+    for x, fill, label in [(12, INK, "Carrier patient"), (153, "white", "Susceptible patient")]:
+        ax.add_patch(mpatches.Circle((x, y), 3, facecolor=fill, edgecolor=INK, lw=0.8))
+        ax.text(4 if x < 50 else 161, 50, label, fontsize=8, ha="left" if x < 50 else "right")
+    for start, end in [(16, 55), (75, 97), (117, 149)]:
+        arrow(ax, (start, y), (end, y), color=ACCENT, lw=1.2, ms=7)
+    for x, label in [(65, "Exit hygiene"), (107, "Entry hygiene")]:
+        ax.add_patch(mpatches.FancyBboxPatch((x-10, y-3), 20, 6,
+            boxstyle="round,pad=0,rounding_size=1", facecolor="white", edgecolor=INK, lw=.8))
+        ax.text(x, y, "Opportunity", ha="center", va="center", fontsize=8)
+        ax.text(x, 50, label, ha="center", fontsize=8)
+    ax.text(34, 58.4, r"Pickup: probability $pc$", ha="center", fontsize=8)
+    ax.text(134, 58.4, r"Transfer: probability $pd$", ha="center", fontsize=8)
+    bracket(ax, 18, 75, 62, r"$q_1$")
+    bracket(ax, 18, 117, 67, r"$q_2$")
 
-    # ---------------- a: one bridge -------------------------------------
-    yb = 52.0
-    xc, xs = 11.0, 101.0           # carrier and susceptible contacts
-    xo = (38.0, 66.0)              # two hygiene opportunities
-    rp = 5.0
-    ax.text(1.0, 73.0, "a", fontsize=10, fontweight="bold", va="top")
-    # contaminated hand carried by one worker
-    ax.plot([xc + rp + 0.8, xs - rp - 0.8], [yb, yb], color=ACCENT, lw=3.2,
-            solid_capstyle="butt", zorder=1, alpha=0.9)
-    arrow(ax, (xs - rp - 4.5, yb), (xs - rp - 0.4, yb), color=ACCENT, lw=0.01, ms=9, z=2)
-    # patients
-    ax.add_patch(mpatches.Circle((xc, yb), rp, facecolor=INK, edgecolor=INK, lw=0.8, zorder=3))
-    ax.add_patch(mpatches.Circle((xs, yb), rp, facecolor="white", edgecolor=INK, lw=0.8, zorder=3))
-    ax.text(xc, yb - rp - 2.0, "Carrier\ncontact", ha="center", va="top", fontsize=8)
-    ax.text(xs, yb - rp - 2.0, "Susceptible\ncontact", ha="center", va="top", fontsize=8)
-    ax.text((xc + xo[0]) / 2 + 1.0, yb + 1.6, "pickup", ha="center", va="bottom", fontsize=8,
-            color=INK2, style="italic")
-    ax.text((xo[1] + xs) / 2 - 1.0, yb + 1.6, "transfer", ha="center", va="bottom", fontsize=8,
-            color=INK2, style="italic")
-    # opportunities: exit from the carrier's zone, entry to the next zone (same worker)
-    s = 6.4
-    for i, x in enumerate(xo, 1):
-        ax.add_patch(mpatches.FancyBboxPatch((x - s / 2, yb - s / 2), s, s,
-                                             boxstyle="round,pad=0,rounding_size=1.2",
-                                             facecolor="white", edgecolor=INK, lw=0.8, zorder=3))
-        ax.text(x, yb, str(i), ha="center", va="center", fontsize=8.5, zorder=4)
-    ax.text(xo[0], yb - s / 2 - 2.0, "exit from\ncarrier zone", ha="center", va="top", fontsize=8)
-    ax.text(xo[1], yb - s / 2 - 2.0, "entry to\nnext zone", ha="center", va="top", fontsize=8)
-    # survival brackets
-    bracket(ax, xc + rp + 0.8, xo[0] + s / 2 + 1.5, yb + 7.5, r"$q_1$")
-    bracket(ax, xc + rp + 0.8, xo[1] + s / 2 + 1.5, yb + 14.5, r"$q_2$")
+    # Separate dark-gray decision tree: rectangles explicitly name hand states.
+    ax.text(4, 46.5, "b", fontsize=10, fontweight="bold", va="top")
+    ax.text(12, 46.5, "One hygiene opportunity", fontsize=9,
+            fontweight="bold", va="top")
+    ax.text(149, 44.7, "Next transfer\nprobability", fontsize=8, ha="center", va="center")
+    ax.add_patch(mpatches.Rectangle((7, 27), 31, 8, facecolor="white", edgecolor=INK2, lw=.8))
+    ax.text(22.5, 31, "Initially\ncontaminated", fontsize=8, ha="center", va="center")
+    ax.plot([38, 45], [31, 31], color=INK2, lw=.8)
+    for yy in (35.5, 23.8):
+        arrow(ax, (45, 31), (58, yy), color=INK2, lw=.8, ms=6)
+    ax.text(60, 35.5, "Performed", fontsize=8, ha="left", va="center")
+    ax.text(60, 23.8, "Missed", fontsize=8, ha="left", va="center")
+    # eta is conditional on a performed action; no h conditioning is implied here.
+    for yy, label, label_y in [(39, r"$\eta$", 40.3), (31.5, r"$1-\eta$", 31.8)]:
+        arrow(ax, (80, 35.5), (104, yy), color=INK2, lw=.8, ms=6)
+        ax.text(93, label_y, label, fontsize=8, ha="center", va="bottom",
+                bbox=dict(facecolor="white", edgecolor="none", pad=.3))
+    arrow(ax, (76, 23.8), (104, 23.8), color=INK2, lw=.8, ms=6)
+    for yy, state, probability in [(39, "Cleared", r"$0$"),
+                                    (31.5, "Contaminated", r"$pd$"),
+                                    (23.8, "Contaminated", r"$pd$")]:
+        ax.add_patch(mpatches.Rectangle((104, yy-3), 30, 6,
+                                       facecolor="white", edgecolor=INK2, lw=.8))
+        ax.text(119, yy, state, fontsize=8, ha="center", va="center")
+        ax.text(149, yy, probability, fontsize=8,
+                ha="center", va="center")
 
-    # ---------------- b: one opportunity --------------------------------
-    ax.text(112.0, 73.0, "b", fontsize=10, fontweight="bold", va="top")
-    x0, y0 = 119.0, 52.0           # opportunity box centre
-    xb, yu, yd = 131.0, 61.0, 43.0  # completion junction, upper/lower branch heights
-    xl = 142.0                      # leaf position
-    yc, yn = yu + 6.0, yu - 4.0     # cleared / not-cleared leaves
-    ax.plot([x0 - s / 2 - 4.0, x0 - s / 2], [y0, y0], color=ACCENT, lw=3.2, solid_capstyle="butt",
-            alpha=0.9, zorder=1)
-    ax.add_patch(mpatches.FancyBboxPatch((x0 - s / 2, y0 - s / 2), s, s,
-                                         boxstyle="round,pad=0,rounding_size=1.2",
-                                         facecolor="white", edgecolor=INK, lw=0.8, zorder=3))
-    pink = dict(color=ACCENT, lw=2.0, alpha=0.9, solid_capstyle="butt", zorder=1)
-    ax.plot([x0 + s / 2, xb], [y0, yu], **pink)            # completed (clearing trial pending)
-    ax.plot([x0 + s / 2, xb, xl], [y0, yd, yd], **pink)    # missed: survives
-    ax.plot([xb, xl], [yu, yn], **pink)                    # completed, not cleared: survives
-    ax.plot([xb, xl], [yu, yc], color=INK, lw=0.6, zorder=1)  # completed and cleared: ends
-    token(ax, xl + 2.2, yc, "clear")
-    token(ax, xl + 2.2, yn, "fail")
-    token(ax, xl + 2.2, yd, "miss")
-    ax.text(xl + 5.0, yc, "cleared: ends", va="center", fontsize=8)
-    ax.text(xl + 5.0, yn, "not cleared", va="center", fontsize=8)
-    ax.text(xl + 5.0, yd, "missed", va="center", fontsize=8)
-    # branch probabilities sit inside the fork, clear of tokens and labels
-    ax.text(x0 + s / 2 + 4.6, y0 + 3.4, r"$h$", ha="left", va="center", fontsize=8.5, color=INK2)
-    ax.text(x0 + s / 2 + 4.0, y0 - 4.4, r"$1-h$", ha="left", va="center", fontsize=8.5, color=INK2)
-    ax.text((xb + xl) / 2, (yu + yc) / 2 + 1.0, r"$e$", ha="right", va="bottom", fontsize=8.5, color=INK2)
-    ax.text((xb + xl) / 2 + 1.0, (yu + yn) / 2 - 1.4, r"$1-e$", ha="center", va="top", fontsize=8.5,
-            color=INK2)
-    ax.text(x0, y0 - s / 2 - 2.0, "Opportunity", ha="center", va="top", fontsize=8)
-
-    # ---------------- c: three survival laws ----------------------------
-    ax.text(1.0, 32.0, "c", fontsize=10, fontweight="bold", va="top")
-    laws = (
-        ("Independent misses", ["clear", "clear", "miss", "clear", "clear", "clear", "clear",
-                                 "clear", "miss", "clear"],
-         r"$q_k=(1-h)^k$", r"$h=0.9$: $q_1=0.10$, $q_2=0.010$"),
-        ("Clustered misses",
-         ["clear", "clear", "clear", "miss", "miss", "miss", "clear", "clear", "clear", "clear"],
-         r"$q_k=(1-h)\,[\rho+(1-\rho)(1-h)]^{k-1}$",
-         r"$\rho=0.5$: $q_1=0.10$, $q_2=0.055$"),
-        ("Imperfect clearing",
-         ["clear", "fail", "clear", "clear", "miss", "clear", "fail", "clear", "clear", "clear"],
-         r"$q_k=(1-he)^k$", r"$e=0.8$: $q_1=0.28$, $q_2=0.078$"),
-    )
-    cols = (6.0, 64.0, 122.0)
-    for (title, seq, formula, values), cx in zip(laws, cols):
-        ax.text(cx, 29.0, title, fontsize=8.5, fontweight="bold", va="center")
-        for j, kind in enumerate(seq):
-            token(ax, cx + 1.6 + j * 4.3, 22.0, kind, r=1.4)
-        ax.annotate("", xy=(cx + 1.6 + 9 * 4.3 + 3.6, 22.0), xytext=(cx + 1.6 + 9 * 4.3 + 1.9, 22.0),
-                    arrowprops=dict(arrowstyle="-|>", color=INK2, lw=0.5, mutation_scale=5))
-        ax.text(cx, 14.5, formula, fontsize=8.5, va="center")
-        ax.text(cx, 6.5, values, fontsize=8, va="center", color=INK2)
+    ax.text(4, 17.8, "c", fontsize=10, fontweight="bold", va="top")
+    ax.text(12, 17.8, r"Survival laws at $h=0.9$", fontsize=9, fontweight="bold", va="top")
+    laws = [
+        ("Independent misses", r"$q_k=(1-h)^k$", r"$q_1=0.10,\quad q_2=0.010$"),
+        (r"Clustered misses ($\rho=0.5$)", r"$q_k=(1-h)[\rho+(1-\rho)(1-h)]^{k-1}$", r"$q_1=0.10,\quad q_2=0.055$"),
+        (r"Imperfect clearing ($\eta=0.8$)", r"$q_k=(1-h\eta)^k$", r"$q_1=0.28,\quad q_2=0.078$")]
+    for yy, (title, formula, values) in zip([11.2, 6.7, 2.2], laws):
+        ax.text(7, yy, title, fontsize=8, va="center")
+        ax.text(64, yy, formula, fontsize=8, va="center")
+        ax.text(130, yy, values, fontsize=8, va="center", ha="center")
     return save(fig, outdir, "fig_bridge_schematic")
 
 
@@ -559,14 +525,14 @@ def fig_surface(outdir: Path, alt, *, save_workflow_difference=True):
     for e, y in zip(E_LEVELS, (0.94, 0.86, 0.78, 0.70)):
         key_ax.plot([0.035], [y], marker=E_MARKER[e], ms=5,
                     color=E_COLOR[e], mec="white", mew=0.5, ls="none")
-        key_ax.text(0.14, y, f"$e={e:g}$", fontsize=8.5,
+        key_ax.text(0.14, y, fr"$\eta={e:g}$", fontsize=8.5,
                     ha="left", va="center")
     line_keys = [
         (0.55, "-", INK2, 1.3, "ICU calculation"),
         (0.45, (0, (3.2, 1.6)), INK2, 0.7, "Two-opportunity model"),
         (0.35, (0, (0.8, 1.4)), INK2, 0.9, "Renewal approximation"),
         (0.20, (0, (4, 1.5, 1, 1.5)), "#9A9A9A", 0.7,
-         f"Two-opportunity threshold\n$e^*={threshold:.3f}$"),
+         f"Two-opportunity threshold\n$\\eta^*={threshold:.3f}$"),
     ]
     for y, style, colour, width, text in line_keys:
         key_ax.plot([0, 0.12], [y, y], ls=style, color=colour, lw=width)
@@ -618,7 +584,7 @@ def fig_surface(outdir: Path, alt, *, save_workflow_difference=True):
         axd.yaxis.grid(True, color=GRID, lw=0.5)
         axd.set_axisbelow(True)
         hd = [Line2D([], [], ls="none", marker=E_MARKER[e], ms=4.5, mfc=E_COLOR[e], mec="white",
-                     label=(r"$e=1$" if e == 1.0 else f"$e={e:g}$")) for e in E_LEVELS]
+                     label=(r"$\eta=1$" if e == 1.0 else fr"$\eta={e:g}$")) for e in E_LEVELS]
         axd.legend(handles=hd, loc="upper right", ncol=4, fontsize=8, handletextpad=0.2,
                    columnspacing=0.9, borderaxespad=0.1)
         record(nd, "paired_difference_alt_minus_orig_pp", diffs)
@@ -629,16 +595,16 @@ def fig_surface(outdir: Path, alt, *, save_workflow_difference=True):
 # ==========================================================================
 # Figure 3: synthetic UQ widths
 # ==========================================================================
-def fig_uq(outdir: Path):
+def fig_uq(outdir: Path, include_grid: bool = True):
     name = "fig_uq"
     register(name, UQ_CONT, "continuous-domain k=2 widths (h 0.90->0.95)")
     register(name, UQ_GRID, "finite-grid k=6 widths at h=0.950 (grid-conditional)")
     cont = json.loads(UQ_CONT.read_text())
     grid = json.loads(UQ_GRID.read_text())
-    truths = (("independent", "Independent misses", r"$\rho=0,\ e=1$"),
-              ("clustered", "Clustered misses", r"$\rho=0.5,\ e=1$"),
-              ("imperfect", "Imperfect clearing", r"$\rho=0,\ e=0.8$"),
-              ("combined", "Clustered + imperfect", r"$\rho=0.5,\ e=0.8$"))
+    truths = (("independent", "Independent misses", r"$\rho=0,\ \eta=1$"),
+              ("clustered", "Clustered misses", r"$\rho=0.5,\ \eta=1$"),
+              ("imperfect", "Imperfect clearing", r"$\rho=0,\ \eta=0.8$"),
+              ("combined", "Clustered + imperfect", r"$\rho=0.5,\ \eta=0.8$"))
     ns = (500, 2000, 8000)
     sets = (("q1_only", r"$q_1$ only"), ("q1_and_q2", r"$q_1$ and $q_2$"))
 
@@ -668,6 +634,8 @@ def fig_uq(outdir: Path):
     out = []
     for getter, rkey, nm, ylim, rowlab in ((cont_q, "k2_continuous", name, 30, None),
                                            (grid_q, "k6_grid", "fig_uq_k6", 55, None)):
+        if nm != name and not include_grid:
+            continue
         if nm != name:
             register(nm, UQ_GRID, "finite-grid k=6 widths at h=0.950 (grid-conditional)")
         fig, axes = plt.subplots(1, 4, figsize=(W2, 64 * MM), sharex=True, sharey=True,
@@ -704,6 +672,11 @@ def fig_uq(outdir: Path):
         handles.append(mpatches.Patch(color="#555555", alpha=0.15, lw=0, label="10th to 90th percentile"))
         fig.legend(handles=handles, loc="outside upper center", ncol=3, fontsize=8, columnspacing=1.6,
                    handlelength=2.4)
+        if nm == name:
+            # Preserve the journal panel labels previously added as a vector overlay.
+            for letter, x in zip("abcd", (30, 144, 254, 356)):
+                fig.text(x / (W2 * 72), 151 / (64 * MM * 72), letter,
+                         fontsize=10, fontweight="bold", color=INK, va="baseline")
         out += save(fig, outdir, nm)
     record(name, "widths_pct_points", values["k2_continuous"])
     record("fig_uq_k6", "widths_pct_points", values["k6_grid"])
@@ -847,9 +820,9 @@ def fig_icu(outdir: Path, alt):
         col = WORKFLOW_COLOR[wf]
         if kind == "est":
             return Line2D([], [], color=col, marker=mk[wf], ms=5.0, mec="white", ls="none",
-                          label=f"{wf.capitalize()}, finite $p$ [95% interval]")
+                          label=f"{dict(original='Swap workflow', alternative='Vacancy workflow')[wf]}, finite $p$ [95% interval]")
         return Line2D([], [], ls="none", marker="D", ms=5.0, mfc="white", mec=col, mew=1.1,
-                      label=f"{wf.capitalize()}, $p\\to0$ limit")
+                      label=f"{dict(original='Swap workflow', alternative='Vacancy workflow')[wf]}, $p\\to0$ limit")
     handles = [_h("original", "est"), _h("original", "lim"), _h("alternative", "est")]
     if alt_lim:
         handles.append(_h("alternative", "lim"))
