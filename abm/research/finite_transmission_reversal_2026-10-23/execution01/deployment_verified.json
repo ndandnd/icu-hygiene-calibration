@@ -1,0 +1,9 @@
+{
+  "checked_utc": "2026-10-23T17:22:56.624179+00:00",
+  "status": "deployment_verified_no_jobs_submitted",
+  "archive_sha256": "b523d17c26608d4ec860dcd992c88987e4169e285727ebcc4b86d7c88ecf994a",
+  "source_freeze": "d61913998c70a1bf27f38fed6f98122524c648aac5e63b201aaf7c2f3a123c3c",
+  "source_members_verified": 38,
+  "payload_files_verified": 40,
+  "reference_sha256": "5d833d0b3e44e3001c4f9dbf30d5931903c9bf8d15ec1ce8cb6f6e195ac5ced2"
+}

@@ -1,0 +1,10 @@
+{
+  "analysis": "727838",
+  "derived_freeze_identity": "503c1568eac1d4d88866444669697973c6557d9a846464c9d08b3bf2cc9e0b39",
+  "policy": "727837",
+  "policy_pairs": 1024,
+  "selected_profiles": [
+    "combined",
+    "imperfect"
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "bootstrap_draws": 20000,
+  "bootstrap_namespace": 3103,
+  "bootstrap_root": 20261023,
+  "bootstrap_streams": {
+    "policy": 1,
+    "selection": 0
+  },
+  "contrast_interval_level": 0.95,
+  "grid_anchor": 0.07483995991409355,
+  "grid_records": 512,
+  "historical_imperfect": {
+    "derived_freeze_identity": "13d1aa1c30eb2b8237715b21970c90c2eb764b3d270ff219220ed3dfafec566b",
+    "parent_freeze_identity": "33fddd6c589411cc7e754e1ba6c5bc66854628219cfba8f9adad54bfd6758da6",
+    "selected_p": 0.07614440228050331,
+    "selection_sha256": "1dcb9eac1f84ac24ab5fbee814fac4711e64eeb8d12beb1b653255d08ed96ecf"
+  },
+  "matching": "Descriptive only; calibration temporally asymmetric; each profile warms separately at its own selected p.",
+  "maximum_policy_pairs": 1024,
+  "policy_seed_count": 512,
+  "primary_contrast": "F_combined_minus_F_imperfect",
+  "schema_version": 1,
+  "selection": "lowest exact target hit else lowest-p adjacent increasing positive bracket log-log interpolation; no extrapolation/pseudocount/grid expansion",
+  "stopping": "Fixed n; no outcome-adaptive enlargement; no bracket -> no policy comparison.",
+  "study": "finite_transmission_reversal_2026-10-23",
+  "target": 3.0,
+  "target_band": [
+    2.7,
+    3.3
+  ]
+}

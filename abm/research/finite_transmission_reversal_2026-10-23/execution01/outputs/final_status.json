@@ -1,0 +1,13 @@
+{
+  "analysis_sha256": "fc504d5bbe84c12957c2b46c4117e2f3e1dfa1bce4883aa187d29b3a8df9d2d2",
+  "parent_freeze_identity": "d61913998c70a1bf27f38fed6f98122524c648aac5e63b201aaf7c2f3a123c3c",
+  "runtime": {
+    "Mesa": "1.2.1",
+    "networkx": "3.7",
+    "numpy": "1.26.4",
+    "pandas": "3.0.6",
+    "platform": "Linux-6.8.0-147-generic-x86_64-with-glibc2.39",
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]"
+  },
+  "status": "execution_and_analysis_complete_awaiting_independent_verification"
+}
